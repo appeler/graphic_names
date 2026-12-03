@@ -1,48 +1,46 @@
-## Graphic Names: Classify Names Using Google Image Search and Clarifai
+# Graphic Names
 
-Are men covered more often in business news than women? To answer the question and questions like that using text corpora, we need a way to infer gender based on the (first) name. In the US, one can easily infer the gender based on the first name using the data made available by the SSA and the Census. No such comparable data, however, exists for many other countries (and languages).
+Can the pictures returned by a first-name search tell us something that the spelling alone misses? We tested this with 1,500 names drawn from Indian state-election candidate records. For each name, we have the candidate record's F or M label and the tags that Clarifai assigned to Google Images results in 2016.
 
-Here, we investigate how to get such data for Indian names. We pair Google image search (via Google custom search API) with [Clarifai.com](http://clarifai.com). In particular, we search for images using first names and then get tags for those images via [Clarifai](http://clarifai.com). We next count tags carrying information about gender--- man, men, boy, woman, women, girl. And classify based on whether 'male' tags are more common (probable) than 'female'. We validate the method using a dataset of names for which the gender is known. 
+## What did the images add?
 
-A few caveats and notes:
+We set aside one fifth of the names at a time, learned a rule from the other four fifths, and predicted the labels of the names we had set aside. Each spelling was tested once. The spelling model used sequences of one to three characters, including the beginning and end of the name. The image model used one number per name: the proportion of successfully tagged images with a term from the F list minus the proportion with a term from the M list. The combined model used both sources. All three used logistic regression and the same five splits.
 
-1. Images that we find via Google image search are not constrained to a country (though this constraint can be added).   
+| Evidence used | F labels matched (of 750) | M labels matched (of 750) | Total matched (of 1,500) |
+| --- | ---: | ---: | ---: |
+| Spelling | 572 | 570 | 1,142 (76.1%) |
+| Image tags | 554 | 618 | 1,172 (78.1%) |
+| Spelling and image tags | 584 | 624 | 1,208 (80.5%) |
 
-2. Images returned by Google image search are sometimes close replicas, if not duplicates, of each other. This should not matter, but it is something to be aware of.
+Adding image tags corrected 185 of the spelling model’s errors and introduced 119, for **66 more matches, or 4.4 percentage points**. That measures what the archived tags added to this particular spelling model. An independent sample of names would let us test whether the gain carries over.
 
-3. Even if we were to get images hosted on websites located in a country (or some version of this), they would still not be a representative set of people (in a country, in that language) with that name.
+The labels come from candidate records. A spelling can occur with either label. For example, the benchmark assigns KIRAN one M label, while the underlying state-election data contain 36 F and 32 M candidate appearances beginning with KIRAN. Search results can also include the same person repeatedly or people from another country. [Candidate data and label construction](https://github.com/in-rolls/indian_politician_bios)
 
-4. Most names are not given uniquely to males or females. Instead, there is a distribution. For instance, some people named Jesse are men, others women. We elide over this point in the validation exercise. If we had good data on the gender of first names, we wouldn't be doing all this.   
+## What the archive contains
 
-5. The gender distribution of a name changes over time and by country.   
+- [Search results](validate/output-img-%281000%2B1000%29.csv.bz2) contain 746,191 rows for 1,995 names with at least one result. Each row records the query name, reference label, image URL, and rank. The archive stores the addresses of the photographs. The two PNG files in the repository are word-cloud plots.
+- The three compressed tag files contain the URLs considered for 1,500 selected names. Among them are 102,441 successful responses with Clarifai’s original tags and scores. The file names give the number of names and target number of directional image predictions per name. [750 × 50](validate/output-img-tag-750x50.csv.bz2) · [500 × 75](validate/output-img-tag-500x75.csv.bz2) · [250 × 100](validate/output-img-tag-250x100.csv.bz2)
+- The historical collection scripts show how the authors retrieved face-filtered Google Images results with PhantomJS and sent image URLs to Clarifai. The original photographs would be needed to try a new image tagger on exactly the same pictures. [Search script](scripts/google_image_search/) · [Tagging script](scripts/get_clarifai_tags/)
 
-6. Some information about the gender associated with a name in countries (languages) where we don't have data may be recovered from SSA and Census data in the US and similar such data from other countries by exploiting the fact that these countries attract immigrants from various countries. For instance, one can infer the gender of the name 'Gaurav' via [https://api.genderize.io/?name=gaurav](https://api.genderize.io/?name=gaurav).   
+## Reproduce the results
 
-7. Inferring gender based on a limited set of tags returned by Clarifai is still a clunky way of getting data about gender from images. Read more [here](http://gbytes.gsood.com/2015/12/31/clarifaing-the-future-of-clarifai-some-thoughts/) on that.   
+The original 2016 rule counts successful images tagged with woman, women, or girl, and those tagged with man, men, or boy, using the text patterns in the original R code. An image can count on both sides. The rule returns F when the first count is higher and M otherwise. It matches 507 of the 750 F labels and 647 of the 750 M labels, or **1,154 of 1,500 (76.9%)**. The newer image-only result above fits a cutoff on the training names in each split. [Original validation and word clouds](validate/valid.md)
 
-8. Rather than use Clarifai alone, it may be a better idea to use it as one of the signals for a more general classifier. For instance, building a general inferential engine that uses Clarifai, but also these available data from other countries and whether male/female pronouns are more common in sentences using that name.      
+Run the historical check from the repository root with Python 3 and its standard library. It reads the compressed files directly and checks all four cells of the original table.
 
-----
-
-Begin by installing the requirements:
-
-```
-pip install -r requirements.txt
-```
-
-PhantomJS is required for [Google Image Search](google_image_search.py) script. If you don't have it installed, type in:
-
-```
-apt-get install phantomjs
+```sh
+python3 validate/replicate.py
 ```
 
-Next, use [Google Image Search](scripts/google_image_search/) to find images associated with a name. To get tags for each of the images from Clarifai, use [get Clarifai tags](scripts/get_clarifai_tags/).  
+To reproduce the spelling comparison, install the analysis dependency in a Python 3.13 environment and run the same script with the comparison enabled. After installation both analyses run offline.
 
-### Validation
-
-To assess the validity of the method, we use a dataset of people whose gender is known --- dataset on [Indian political candidates (myNeta)](https://github.com/soodoku/indian-politician-bios). We first took a [stratified random sample](scripts/utils/) of 1000 men and 1000 women. Then, I used [Google Image Search](scripts/google_image_search/) to search for first names, getting the URL of as many images as 100 images for each first name. ([Output file (bz2 format)](validate/output-img-(1000%2B1000).csv.bz2)). In total, we get 1956 names that have 100 or more images. Of the 44 remaining, there are five names for which we find no images (AWALASAKAR, MULAISWORI, RUKHIYABANO, VANLALHMINGCHHUANGI, SOMLANAIKA). Some of these problems are clearly due to badly formatted names. RUKHIYABANO for instance should read as Rukhiya Bano. Next, we signed up for a [clarifai API](http://clarifai.com) plan that allowed us to tag 100k images. We utilized our plan as follows: Of the 1956 rows, we further got a stratified sub-sample of 1500 names (750 M, 750 W). To max. out the 100k image quota, and to get some variation in the number of images per name --- varying the number of images we tag per name allows us to test whether accuracy increases as we get tags for more images, we tried to tag the first 50 images each for 750 names, first 75 images each for 500 names, and first 100 images for 250 names. However, we didn't account for the fact that Clarifai doesn't tag images that aren't JPEG or PNG and ended up with a small shortfall. In two cases for which we wanted to tag 75 images --- RAMFANGZAUVI and SANDHYATAI --- we only could tag 72 and 70 images, respectively. The final output (bz2): [250 names X 100](validate/output-img-tag-250x100.csv.bz2), [500 names X 75](validate/output-img-tag-500x75.csv.bz2) and [750 names X 50](validate/output-img-tag-750x50.csv.bz2). Next, we classify the name as female if the probability of 'female' tags (woman, women, female, girl) is greater than 'male' tags (man, men, male, boy). The classification success is about 77%. We also plot word clouds for men and women. (See [here](validate/valid.md).) As we noted above, more information returned for each of the images can be used for classification. For instance, a classifier can be created that exploits other tags, such as jewelry, etc., to infer the gender of people in the photos.  
+```sh
+python3 -m pip install -r validate/requirements.txt
+python3 validate/replicate.py --compare
+```
 
 ### License
+
 Released under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 
 <!-- adjacent:start -->
