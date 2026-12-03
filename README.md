@@ -45,10 +45,16 @@ To assess the validity of the method, we use a dataset of people whose gender is
 ### License
 Released under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 
+<!-- adjacent:start -->
+
 ## 🔗 Adjacent Repositories
 
 - [appeler/namesexdata](https://github.com/appeler/namesexdata) — Data on international first names and sex of people with that name
+- [appeler/namesex](https://github.com/appeler/namesex) — ML name sex
 - [appeler/naampy](https://github.com/appeler/naampy) — Infer Sociodemographic Characteristics from Names Using Indian Electoral Rolls
 - [appeler/ethnicolor](https://github.com/appeler/ethnicolor) — Race and Ethnicity based on name using data from census, voter reg. files, etc.
-- [appeler/namesex](https://github.com/appeler/namesex) — ML name sex
 - [appeler/ethnicolr2](https://github.com/appeler/ethnicolr2) — Maintenance-only preservation of legacy name-based race and ethnicity models. Use appeler/ethnicolr for new projects.
+
+_Powered by [Adjacent](https://github.com/gojiplus/adjacent)_
+
+<!-- adjacent:end -->

@@ -1,26 +1,42 @@
-name: Find Adjacent Repositories
+name: Adjacent repositories
 
 on:
   schedule:
-    - cron: '0 5 1 * *'  # 05:00 UTC on the first of every month
+    - cron: '23 5 * * 0'
   workflow_dispatch:
 
+permissions: {}
+
+concurrency:
+  group: adjacent-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  recommend-repos:
+  refresh:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Adjacent Repositories Recommender
-        uses: gojiplus/adjacent@v1.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}  # ✅ Pass the required token
+          persist-credentials: false
 
-      - name: Commit and push changes
+      - name: Refresh related repositories
+        id: adjacent
+        uses: gojiplus/adjacent@374383b176c74992693f775482df95a1122cc010 # v2.1
+        with:
+          token: ${{ github.token }}
+
+      - name: Commit README changes
+        if: steps.adjacent.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config --global user.name "github-actions"
-          git config --global user.email "actions@github.com"
-          git add README.md
-          git commit -m "Update adjacent repositories [automated]" || echo "No changes to commit"
-          git push
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- README.md
+          git commit -m 'Refresh adjacent repositories'
+          gh auth setup-git
+          git push origin "HEAD:$GITHUB_REF_NAME"
