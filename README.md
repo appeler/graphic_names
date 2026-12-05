@@ -4,7 +4,9 @@ Can the pictures returned by a first-name search tell us something that the spel
 
 ## What did the images add?
 
-We set aside one fifth of the names at a time, learned a rule from the other four fifths, and predicted the labels of the names we had set aside. Each spelling was tested once. The spelling model used sequences of one to three characters, including the beginning and end of the name. The image model used one number per name: the proportion of successfully tagged images with a term from the F list minus the proportion with a term from the M list. The combined model used both sources. All three used logistic regression and the same five splits.
+The spelling model looks at the letters in a name. For *Kiran*, for example, it uses patterns such as `ki`, `ira`, and the ending `an`. It learns which patterns tend to occur in names labeled F or M. The image model uses the difference between the share of tagged search results containing a word such as “woman” or “girl” and the share containing a word such as “man” or “boy.” The combined model gets both clues.
+
+We tested all three models out of sample by name. In each of five rounds, we trained on 1,200 distinct names and predicted the labels of the other 300. Even the vocabulary of letter patterns came from the training names. Each of the 1,500 spellings was held out exactly once, and all three models predicted the same names in each round. All three used logistic regression. [Validation code](validate/replicate.py)
 
 | Evidence used | F labels matched (of 750) | M labels matched (of 750) | Total matched (of 1,500) |
 | --- | ---: | ---: | ---: |
