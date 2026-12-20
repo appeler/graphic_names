@@ -50,10 +50,10 @@ Released under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 ## 🔗 Adjacent Repositories
 
 - [appeler/namesexdata](https://github.com/appeler/namesexdata) — Data on international first names and sex of people with that name
-- [appeler/naampy](https://github.com/appeler/naampy) — Infer Sociodemographic Characteristics from Names Using Indian Electoral Rolls
+- [appeler/naampy](https://github.com/appeler/naampy) — Estimate gender patterns in Indian first names from electoral rolls, with calibrated scores for aggregate research
 - [appeler/namesex](https://github.com/appeler/namesex) — ML name sex
-- [appeler/instate](https://github.com/appeler/instate) — instate: predict the state of residence from last name using the indian electoral rolls
-- [appeler/outkast](https://github.com/appeler/outkast) — Using data from over 140M+ Indians from the SECC 2011, we map last names to caste \(SC, ST, Other\)
+- [appeler/instate](https://github.com/appeler/instate) — Estimate the Indian state and language composition associated with a surname, from electoral rolls
+- [appeler/outkast](https://github.com/appeler/outkast) — Look up SC, ST and other caste-group shares for Indian surnames from the 2011 SECC, with disclosure limits
 
 _Powered by [Adjacent](https://github.com/gojiplus/adjacent)_
 
