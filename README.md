@@ -34,7 +34,7 @@ Run the historical check from the repository root with Python 3 and its standard
 python3 validate/replicate.py
 ```
 
-To reproduce the spelling comparison, install the analysis dependency in a Python 3.13 environment and run the same script with the comparison enabled. After installation both analyses run offline.
+To reproduce the spelling comparison, install the analysis dependency in a Python 3.14 environment and run the same script with the comparison enabled. After installation both analyses run offline.
 
 ```sh
 python3 -m pip install -r validate/requirements.txt
